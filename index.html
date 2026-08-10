@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-slate-950">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartAppliances — Premium Home Appliances</title>
+  <meta name="description" content="SmartAppliances: premium home appliances, curated catalog, and expert repair booking." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+              400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+              800: '#3730a3', 900: '#312e81', 950: '#1e1b4b',
+            },
+            accent: {
+              300: '#6ee7b7', 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+            },
+          },
+          boxShadow: {
+            glow: '0 0 40px -10px rgba(99,102,241,0.5)',
+            soft: '0 20px 60px -20px rgba(2,6,23,0.6)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- React + Babel via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+    .fade-in { animation: fade 0.5s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .stagger > * { animation: fade 0.5s ease both; }
+    .stagger > *:nth-child(1) { animation-delay: .03s; }
+    .stagger > *:nth-child(2) { animation-delay: .08s; }
+    .stagger > *:nth-child(3) { animation-delay: .13s; }
+    .stagger > *:nth-child(4) { animation-delay: .18s; }
+    .stagger > *:nth-child(5) { animation-delay: .23s; }
+    .stagger > *:nth-child(6) { animation-delay: .28s; }
+    .stagger > *:nth-child(7) { animation-delay: .33s; }
+    .stagger > *:nth-child(8) { animation-delay: .38s; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #312e81; border-radius: 99px; }
+  </style>
+</head>
+<body class="font-sans text-slate-200 bg-slate-950 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useMemo } = React;
+
+    /* ---------------- Icons (inline SVG) ---------------- */
+    const Icon = ({ path, className = "w-5 h-5", stroke = 1.7 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+        strokeWidth={stroke} stroke="currentColor" className={className}>
+        {path}
+      </svg>
+    );
+    const IconBolt = (p) => <Icon {...p} path={<path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />} />;
+    const IconLeaf = (p) => <Icon {...p} path={<path strokeLinecap="round" strokeLinejoin="round" d="M3 21c8-3 13-8 16-18-9 1-14 5-16 12 0 0 2-3 6-5" />} />;
+    const IconKitchen = (p) => <Icon {...p} path={<><path strokeLinecap="round" strokeLinejoin="round" d="M4 3h16v18H4z"/><path strokeLinecap="round" d="M4 9h16M8 5.5v1M8 13v5"/></>} />;
+    const IconLaundry = (p) => <Icon {...p} path={<><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path strokeLinecap="round" d="M7 6.5h.01M10 6.5h.01"/></>} />;
+    const IconSmart = (p) => <Icon {...p} path={<><rect x="3" y="4" width="18" height="12" rx="2"/><path strokeLinecap="round" d="M8 20h8M12 16v4"/></>} />;
+    const IconStar = (p) => <Icon {...p} stroke={0} path={<path fill="currentColor" d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 17.3 5.8 20.8l1.6-6.7L2.2 8.9l6.9-.6z" />} />;
+    const IconCart = (p) => <Icon {...p} path={<path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.5l2.1 12.4a1.5 1.5 0 001.48 1.25h9.34a1.5 1.5 0 001.47-1.2l1.6-8.2H5.1M9 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm9 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />} />;
+    const IconCheck = (p) => <Icon {...p} path={<path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />} />;
+    const IconChevron = (p) => <Icon {...p} path={<path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />} />;
+
+    /* ---------------- Shared UI ---------------- */
+    const EnergyBadge = ({ grade = "A+++" }) => (
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/15 px-2.5 py-1 text-xs font-semibold text-accent-300 ring-1 ring-inset ring-accent-500/30">
+        <IconLeaf className="w-3.5 h-3.5" /> {grade}
+      </span>
+    );
+
+    const Btn = ({ children, variant = "primary", className = "", ...props }) => {
+      const styles = {
+        primary: "bg-accent-500 hover:bg-accent-400 text-slate-950 shadow-glow",
+        ghost: "bg-white/5 hover:bg-white/10 text-slate-100 ring-1 ring-inset ring-white/10",
+        outline: "bg-transparent hover:bg-accent-500/10 text-accent-300 ring-1 ring-inset ring-accent-500/40",
+      };
+      return (
+        <button {...props} className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${styles[variant]} ${className}`}>
+          {children}
+        </button>
+      );
+    };
+
+    /* ---------------- Data ---------------- */
+    const featured = [
+      { name: "Aurora Smart Fridge", price: "$2,499", tag: "Kitchen", grade: "A+++", from: "from-brand-600 to-brand-900" },
+      { name: "PureWash 9000", price: "$1,199", tag: "Laundry", grade: "A++", from: "from-indigo-500 to-brand-800" },
+      { name: "ChefLine Induction", price: "$899", tag: "Kitchen", grade: "A+++", from: "from-brand-500 to-slate-800" },
+      { name: "Nimbus Air Purifier", price: "$449", tag: "Smart Living", grade: "A+", from: "from-sky-600 to-brand-900" },
+    ];
+
+    const catalog = [
+      { name: "Aurora Smart Fridge", brand: "Aurora", price: 2499, grade: "A+++" },
+      { name: "PureWash 9000", brand: "PureLine", price: 1199, grade: "A++" },
+      { name: "ChefLine Induction", brand: "ChefLine", price: 899, grade: "A+++" },
+      { name: "Nimbus Air Purifier", brand: "Nimbus", price: 449, grade: "A+" },
+      { name: "PureLine DishPro", brand: "PureLine", price: 749, grade: "A++" },
+      { name: "Aurora Wine Cooler", brand: "Aurora", price: 1299, grade: "A+" },
+      { name: "ChefLine Smart Oven", brand: "ChefLine", price: 1099, grade: "A+++" },
+      { name: "Nimbus Robot Vac", brand: "Nimbus", price: 599, grade: "A++" },
+    ];
+
+    const categories = [
+      { name: "Kitchen", desc: "Refrigeration, cooking & dishwashing", Icon: IconKitchen, count: "120+ products", from: "from-brand-600/30 to-brand-900/10" },
+      { name: "Laundry", desc: "Washers, dryers & smart care", Icon: IconLaundry, count: "60+ products", from: "from-indigo-500/30 to-brand-900/10" },
+      { name: "Smart Living", desc: "Air, cleaning & connected home", Icon: IconSmart, count: "80+ products", from: "from-sky-600/30 to-brand-900/10" },
+    ];
+
+    /* ---------------- Navbar ---------------- */
+    const NAV = [
+      { id: "home", label: "Home" },
+      { id: "catalog", label: "Catalog" },
+      { id: "repair", label: "Repair Service" },
+    ];
+
+    function Navbar({ view, setView }) {
+      const [open, setOpen] = useState(false);
+      return (
+        <header className="sticky top-0 z-50 border-b border-white/5 bg-slate-950/80 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+            <button onClick={() => setView("home")} className="flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-slate-950 shadow-glow">
+                <IconBolt className="w-5 h-5" />
+              </span>
+              <span className="font-display text-lg font-extrabold tracking-tight text-white">
+                Smart<span className="text-accent-400">Appliances</span>
+              </span>
+            </button>
+
+            <nav className="hidden items-center gap-1 md:flex">
+              {NAV.map((n) => (
+                <button key={n.id} onClick={() => setView(n.id)}
+                  className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
+                  {n.label}
+                  {view === n.id && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent-400" />}
+                </button>
+              ))}
+            </nav>
+
+            <div className="hidden items-center gap-3 md:flex">
+              <button className="relative grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-slate-200 ring-1 ring-inset ring-white/10 hover:bg-white/10">
+                <IconCart className="w-5 h-5" />
+                <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-accent-500 text-[10px] font-bold text-slate-950">3</span>
+              </button>
+              <Btn onClick={() => setView("repair")} className="!py-2.5">Book Repair</Btn>
+            </div>
+
+            <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-white ring-1 ring-inset ring-white/10 md:hidden">
+              <Icon className="w-6 h-6" path={<path strokeLinecap="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />} />
+            </button>
+          </div>
+
+          {open && (
+            <div className="border-t border-white/5 px-5 pb-4 md:hidden">
+              <div className="flex flex-col gap-1 pt-2">
+                {NAV.map((n) => (
+                  <button key={n.id} onClick={() => { setView(n.id); setOpen(false); }}
+                    className={`rounded-lg px-4 py-3 text-left text-sm font-semibold ${view === n.id ? "bg-white/10 text-white" : "text-slate-300"}`}>
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </header>
+      );
+    }
+
+    /* ---------------- HOME VIEW ---------------- */
+    function HomeView({ setView }) {
+      return (
+        <div className="fade-in">
+          {/* Hero */}
+          <section className="relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-brand-900 via-slate-950 to-slate-950" />
+            <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
+            <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
+            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 md:grid-cols-2 md:py-28">
+              <div className="stagger">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-accent-300 ring-1 ring-inset ring-white/10">
+                  <IconStar className="w-3.5 h-3.5" /> Rated #1 in premium home tech
+                </span>
+                <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
+                  Upgrade Your <span className="bg-gradient-to-r from-brand-300 to-accent-400 bg-clip-text text-transparent">Home</span>
+                </h1>
+                <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
+                  Discover a curated collection of energy-smart appliances engineered for the modern home — beautifully designed, effortlessly connected.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Btn onClick={() => setView("catalog")}>Shop the Catalog <IconChevron className="w-4 h-4" /></Btn>
+                  <Btn variant="ghost" onClick={() => setView("repair")}>Book a Repair</Btn>
+                </div>
+                <div className="mt-10 flex gap-8">
+                  {[["12k+", "Happy homes"], ["4.9★", "Avg. rating"], ["48h", "Repair SLA"]].map(([a, b]) => (
+                    <div key={b}>
+                      <div className="font-display text-2xl font-extrabold text-white">{a}</div>
+                      <div className="text-sm text-slate-400">{b}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="fade-in relative">
+                <div className="relative rounded-3xl bg-gradient-to-br from-brand-600 to-brand-900 p-1 shadow-soft">
+                  <div className="rounded-[22px] bg-slate-900/60 p-6 backdrop-blur">
+                    <div className="flex items-center justify-between">
+                      <EnergyBadge grade="A+++" />
+                      <span className="rounded-full bg-accent-500/20 px-3 py-1 text-xs font-bold text-accent-300">New</span>
+                    </div>
+                    <div className="mt-4 grid h-56 place-items-center rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 ring-1 ring-inset ring-white/10">
+                      <IconKitchen className="w-24 h-24 text-brand-300" stroke={1} />
+                    </div>
+                    <h3 className="mt-5 font-display text-xl font-bold text-white">Aurora Smart Fridge</h3>
+                    <p className="text-sm text-slate-400">AI cooling · Touchscreen · Wi-Fi</p>
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="font-display text-2xl font-extrabold text-white">$2,499</span>
+                      <Btn className="!py-2.5"><IconCart className="w-4 h-4" /> Add</Btn>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Categories */}
+          <section className="mx-auto max-w-7xl px-5 py-16">
+            <div className="mb-8 flex items-end justify-between">
+              <div>
+                <h2 className="font-display text-3xl font-extrabold text-white">Shop by category</h2>
+                <p className="mt-1 text-slate-400">Everything your home needs, thoughtfully organized.</p>
+              </div>
+            </div>
+            <div className="stagger grid gap-5 md:grid-cols-3">
+              {categories.map(({ name, desc, Icon: C, count, from }) => (
+                <button key={name} onClick={() => setView("catalog")}
+                  className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${from} p-6 text-left ring-1 ring-inset ring-white/10 transition-all hover:ring-accent-500/40`}>
+                  <span className="grid h-14 w-14 place-items-center rounded-xl bg-white/10 text-accent-300 ring-1 ring-inset ring-white/10">
+                    <C className="w-7 h-7" />
+                  </span>
+                  <h3 className="mt-5 font-display text-xl font-bold text-white">{name}</h3>
+                  <p className="mt-1 text-sm text-slate-300">{desc}</p>
+                  <div className="mt-5 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-400">{count}</span>
+                    <span className="flex items-center gap-1 text-sm font-semibold text-accent-300 transition-transform group-hover:translate-x-1">Explore <IconChevron className="w-4 h-4" /></span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Featured grid */}
+          <section className="mx-auto max-w-7xl px-5 pb-20">
+            <div className="mb-8 flex items-end justify-between">
+              <div>
+                <h2 className="font-display text-3xl font-extrabold text-white">Featured products</h2>
+                <p className="mt-1 text-slate-400">Hand-picked bestsellers this season.</p>
+              </div>
+              <Btn variant="outline" onClick={() => setView("catalog")} className="!py-2.5 hidden sm:inline-flex">View all</Btn>
+            </div>
+            <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((p) => (
+                <div key={p.name} className="group overflow-hidden rounded-2xl bg-slate-900/60 ring-1 ring-inset ring-white/10 transition-all hover:-translate-y-1 hover:ring-accent-500/40 hover:shadow-soft">
+                  <div className={`relative grid h-44 place-items-center bg-gradient-to-br ${p.from}`}>
+                    <IconBolt className="w-16 h-16 text-white/80" stroke={1} />
+                    <span className="absolute left-3 top-3"><EnergyBadge grade={p.grade} /></span>
+                  </div>
+                  <div className="p-5">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-brand-300">{p.tag}</span>
+                    <h3 className="mt-1 font-display text-lg font-bold text-white">{p.name}</h3>
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="font-display text-xl font-extrabold text-white">{p.price}</span>
+                      <Btn className="!px-3 !py-2.5"><IconCart className="w-4 h-4" /></Btn>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    /* ---------------- CATALOG VIEW ---------------- */
+    function CatalogView() {
+      const brands = ["Aurora", "PureLine", "ChefLine", "Nimbus"];
+      const [selBrands, setSelBrands] = useState([]);
+      const [maxPrice, setMaxPrice] = useState(2500);
+
+      const toggleBrand = (b) =>
+        setSelBrands((s) => (s.includes(b) ? s.filter((x) => x !== b) : [...s, b]));
+
+      const filtered = useMemo(() =>
+        catalog.filter((p) =>
+          (selBrands.length === 0 || selBrands.includes(p.brand)) && p.price <= maxPrice
+        ), [selBrands, maxPrice]);
+
+      return (
+        <div className="fade-in mx-auto max-w-7xl px-5 py-12">
+          <div className="mb-8">
+            <h1 className="font-display text-4xl font-extrabold text-white">Catalog</h1>
+            <p className="mt-1 text-slate-400">{filtered.length} premium appliances available</p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+            {/* Sidebar filters */}
+            <aside className="h-fit rounded-2xl bg-slate-900/60 p-6 ring-1 ring-inset ring-white/10 lg:sticky lg:top-24">
+              <h2 className="font-display text-lg font-bold text-white">Filters</h2>
+
+              <div className="mt-6">
+                <h3 className="text-sm font-semibold text-slate-300">Brand</h3>
+                <div className="mt-3 space-y-2">
+                  {brands.map((b) => {
+                    const active = selBrands.includes(b);
+                    return (
+                      <button key={b} onClick={() => toggleBrand(b)}
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-white/5">
+                        <span className={`grid h-5 w-5 place-items-center rounded-md ring-1 ring-inset transition-colors ${active ? "bg-accent-500 ring-accent-500 text-slate-950" : "ring-white/20"}`}>
+                          {active && <IconCheck className="w-3.5 h-3.5" stroke={3} />}
+                        </span>
+                        <span className={active ? "text-white" : "text-slate-300"}>{b}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-8">
+                <h3 className="text-sm font-semibold text-slate-300">Max price</h3>
+                <input type="range" min="400" max="2500" step="50" value={maxPrice}
+                  onChange={(e) => setMaxPrice(+e.target.value)}
+                  className="mt-4 w-full accent-emerald-500" />
+                <div className="mt-2 flex items-center justify-between text-sm">
+                  <span className="text-slate-400">$400</span>
+                  <span className="font-display font-bold text-accent-300">${maxPrice.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <button onClick={() => { setSelBrands([]); setMaxPrice(2500); }}
+                className="mt-8 w-full rounded-xl bg-white/5 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-inset ring-white/10 hover:bg-white/10">
+                Reset filters
+              </button>
+            </aside>
+
+            {/* Product grid */}
+            <div className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((p) => (
+                <div key={p.name} className="group flex flex-col overflow-hidden rounded-2xl bg-slate-900/60 ring-1 ring-inset ring-white/10 transition-all hover:-translate-y-1 hover:ring-accent-500/40">
+                  <div className="relative grid h-40 place-items-center bg-gradient-to-br from-brand-700 to-slate-900">
+                    <IconSmart className="w-14 h-14 text-brand-200" stroke={1} />
+                    <span className="absolute left-3 top-3"><EnergyBadge grade={p.grade} /></span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-brand-300">{p.brand}</span>
+                    <h3 className="mt-1 font-display text-lg font-bold text-white">{p.name}</h3>
+                    <div className="mt-auto flex items-center justify-between pt-4">
+                      <span className="font-display text-xl font-extrabold text-white">${p.price.toLocaleString()}</span>
+                    </div>
+                    <Btn variant="outline" className="mt-4 w-full">View Details</Btn>
+                  </div>
+                </div>
+              ))}
+              {filtered.length === 0 && (
+                <div className="col-span-full grid place-items-center rounded-2xl bg-slate-900/60 py-20 text-center ring-1 ring-inset ring-white/10">
+                  <p className="text-slate-400">No products match your filters.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- REPAIR VIEW ---------------- */
+    function RepairView() {
+      const [step, setStep] = useState(1);
+      const [appliance, setAppliance] = useState("");
+      const [issue, setIssue] = useState("");
+      const [date, setDate] = useState(null);
+      const [slot, setSlot] = useState("");
+      const [contact, setContact] = useState({ name: "", phone: "" });
+
+      const appliances = ["Refrigerator", "Washing Machine", "Dryer", "Dishwasher", "Oven / Cooktop", "Air Purifier", "Robot Vacuum"];
+      const slots = ["09:00", "11:00", "13:00", "15:00", "17:00"];
+
+      // Calendar: current month grid
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthName = today.toLocaleString("default", { month: "long", year: "numeric" });
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+      const steps = ["Appliance", "Schedule", "Details"];
+      const canNext = step === 1 ? appliance && issue : step === 2 ? date && slot : true;
+
+      return (
+        <div className="fade-in mx-auto max-w-4xl px-5 py-12">
+          <div className="text-center">
+            <h1 className="font-display text-4xl font-extrabold text-white">Book a Repair</h1>
+            <p className="mt-2 text-slate-400">Expert technicians at your door — a few quick steps.</p>
+          </div>
+
+          {/* Stepper */}
+          <div className="mx-auto mt-10 flex max-w-lg items-center">
+            {steps.map((s, i) => {
+              const n = i + 1;
+              const done = step > n;
+              const active = step === n;
+              return (
+                <React.Fragment key={s}>
+                  <div className="flex flex-col items-center">
+                    <span className={`grid h-10 w-10 place-items-center rounded-full font-display font-bold transition-colors ${active ? "bg-accent-500 text-slate-950 shadow-glow" : done ? "bg-accent-500/20 text-accent-300 ring-1 ring-inset ring-accent-500/40" : "bg-white/5 text-slate-400 ring-1 ring-inset ring-white/10"}`}>
+                      {done ? <IconCheck className="w-5 h-5" stroke={3} /> : n}
+                    </span>
+                    <span className={`mt-2 text-xs font-semibold ${active ? "text-white" : "text-slate-500"}`}>{s}</span>
+                  </div>
+                  {i < steps.length - 1 && <div className={`mx-2 h-0.5 flex-1 rounded-full ${step > n ? "bg-accent-500" : "bg-white/10"}`} />}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <div className="mt-10 rounded-2xl bg-slate-900/60 p-6 ring-1 ring-inset ring-white/10 md:p-8">
+            {/* Step 1 */}
+            {step === 1 && (
+              <div className="fade-in space-y-6">
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-300">Select appliance</label>
+                  <div className="relative">
+                    <select value={appliance} onChange={(e) => setAppliance(e.target.value)}
+                      className="w-full appearance-none rounded-xl bg-slate-950/60 px-4 py-3.5 text-slate-100 ring-1 ring-inset ring-white/10 outline-none transition focus:ring-2 focus:ring-accent-500">
+                      <option value="" disabled>Choose an appliance…</option>
+                      {appliances.map((a) => <option key={a} value={a} className="bg-slate-900">{a}</option>)}
+                    </select>
+                    <IconChevron className="pointer-events-none absolute right-4 top-1/2 w-4 h-4 -translate-y-1/2 rotate-90 text-slate-400" />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-300">Describe the issue</label>
+                  <textarea rows="4" value={issue} onChange={(e) => setIssue(e.target.value)}
+                    placeholder="e.g. Fridge is not cooling and makes a buzzing noise…"
+                    className="w-full resize-none rounded-xl bg-slate-950/60 px-4 py-3.5 text-slate-100 placeholder-slate-500 ring-1 ring-inset ring-white/10 outline-none transition focus:ring-2 focus:ring-accent-500" />
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: calendar */}
+            {step === 2 && (
+              <div className="fade-in grid gap-8 md:grid-cols-2">
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="font-display text-lg font-bold text-white">{monthName}</h3>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500">
+                    {["S","M","T","W","T","F","S"].map((d,i) => <div key={i} className="py-1">{d}</div>)}
+                  </div>
+                  <div className="mt-1 grid grid-cols-7 gap-1">
+                    {cells.map((d, i) => {
+                      if (!d) return <div key={i} />;
+                      const isPast = d < today.getDate();
+                      const active = date === d;
+                      return (
+                        <button key={i} disabled={isPast} onClick={() => setDate(d)}
+                          className={`aspect-square rounded-lg text-sm font-semibold transition-colors ${active ? "bg-accent-500 text-slate-950 shadow-glow" : isPast ? "text-slate-700" : "text-slate-200 hover:bg-white/10"}`}>
+                          {d}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-4 font-display text-lg font-bold text-white">Available slots</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {slots.map((s) => {
+                      const active = slot === s;
+                      return (
+                        <button key={s} onClick={() => setSlot(s)} disabled={!date}
+                          className={`rounded-xl py-3 text-sm font-semibold transition-colors disabled:opacity-40 ${active ? "bg-accent-500 text-slate-950 shadow-glow" : "bg-slate-950/60 text-slate-200 ring-1 ring-inset ring-white/10 hover:bg-white/10"}`}>
+                          {s}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!date && <p className="mt-4 text-sm text-slate-500">Pick a date to see slots.</p>}
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: details + summary */}
+            {step === 3 && (
+              <div className="fade-in space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-300">Full name</label>
+                    <input value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                      placeholder="Jane Doe"
+                      className="w-full rounded-xl bg-slate-950/60 px-4 py-3.5 text-slate-100 placeholder-slate-500 ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-accent-500" />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-300">Phone</label>
+                    <input value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                      placeholder="+1 555 000 1234"
+                      className="w-full rounded-xl bg-slate-950/60 px-4 py-3.5 text-slate-100 placeholder-slate-500 ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-accent-500" />
+                  </div>
+                </div>
+                <div className="rounded-xl bg-brand-900/30 p-5 ring-1 ring-inset ring-brand-500/20">
+                  <h4 className="font-display font-bold text-white">Booking summary</h4>
+                  <dl className="mt-3 grid gap-2 text-sm">
+                    {[["Appliance", appliance || "—"], ["Issue", issue || "—"], ["Date", date ? `${monthName.split(" ")[0]} ${date}` : "—"], ["Time", slot || "—"]].map(([k, v]) => (
+                      <div key={k} className="flex justify-between gap-4">
+                        <dt className="text-slate-400">{k}</dt>
+                        <dd className="text-right font-semibold text-slate-100">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            )}
+
+            {/* Nav buttons */}
+            <div className="mt-8 flex items-center justify-between">
+              <button onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}
+                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5 disabled:opacity-30">
+                Back
+              </button>
+              {step < 3 ? (
+                <Btn onClick={() => canNext && setStep((s) => s + 1)} className={!canNext ? "opacity-40 pointer-events-none" : ""}>
+                  Continue <IconChevron className="w-4 h-4" />
+                </Btn>
+              ) : (
+                <Btn onClick={() => setStep(4)}>Confirm Booking <IconCheck className="w-4 h-4" stroke={3} /></Btn>
+              )}
+            </div>
+          </div>
+
+          {/* Success */}
+          {step === 4 && (
+            <div className="fade-in mt-6 rounded-2xl bg-accent-500/10 p-8 text-center ring-1 ring-inset ring-accent-500/30">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent-500 text-slate-950 shadow-glow">
+                <IconCheck className="w-8 h-8" stroke={3} />
+              </span>
+              <h3 className="mt-5 font-display text-2xl font-extrabold text-white">Booking confirmed!</h3>
+              <p className="mt-2 text-slate-300">A technician will service your <b className="text-white">{appliance || "appliance"}</b> on <b className="text-white">{monthName.split(" ")[0]} {date}</b> at <b className="text-white">{slot}</b>.</p>
+              <Btn className="mt-6" onClick={() => { setStep(1); setAppliance(""); setIssue(""); setDate(null); setSlot(""); }}>Book another</Btn>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- Footer ---------------- */
+    function Footer() {
+      return (
+        <footer className="border-t border-white/5 bg-slate-950">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-slate-500 md:flex-row">
+            <div className="flex items-center gap-2">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 text-slate-950">
+                <IconBolt className="w-4 h-4" />
+              </span>
+              <span className="font-display font-bold text-slate-300">SmartAppliances</span>
+            </div>
+            <p>© 2026 SmartAppliances. Crafted for premium living.</p>
+            <div className="flex gap-5">
+              <a href="#" className="hover:text-slate-300">Privacy</a>
+              <a href="#" className="hover:text-slate-300">Terms</a>
+              <a href="#" className="hover:text-slate-300">Support</a>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    /* ---------------- App ---------------- */
+    function App() {
+      const [view, setView] = useState("home");
+      return (
+        <div className="flex min-h-screen flex-col">
+          <Navbar view={view} setView={setView} />
+          <main className="flex-1">
+            {view === "home" && <HomeView setView={setView} />}
+            {view === "catalog" && <CatalogView />}
+            {view === "repair" && <RepairView />}
+          </main>
+          <Footer />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
